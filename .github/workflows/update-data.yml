@@ -1,9 +1,9 @@
 name: Update market data (daily)
 
-# 화~토 07:30 KST = 월~금 22:30 UTC — 미국장 당일 종가가 확정된 뒤 실행
+# 화~토 08:20 KST = 월~금 23:20 UTC — 미국장 종가(16:00 ET)와 달러 인덱스(DX-Y.NYB) 18:00 ET 정산이 모두 확정된 뒤 실행
 on:
   schedule:
-    - cron: '30 22 * * 1-5'
+    - cron: '20 23 * * 1-5'
   workflow_dispatch:
 
 permissions:
