@@ -82,7 +82,15 @@ def completed_closes(res):
             continue
         rows.append((t, datetime.datetime.fromtimestamp(t, tz).date(), float(c)))
     if rows and reg.get('end') and now < reg['end'] and rows[-1][0] >= reg.get('start', 0):
-        rows = rows[:-1]
+        # DX-Y.NYB(달러 인덱스)처럼 currentTradingPeriod.regular가 종일 창(00:00~24:00)으로
+        # 오는 심볼은 실제 정산(18:00 ET) 뒤에도 reg.end(자정) 전이라 당일 봉이 미완성으로
+        # 잘못 잘린다. 종일 창이면 봉 날짜 18:05(거래소 현지) 이후엔 완료된 봉으로 본다.
+        end = reg['end']
+        if reg['end'] - reg.get('start', 0) >= 20 * 3600:
+            d = rows[-1][1]
+            end = min(end, datetime.datetime(d.year, d.month, d.day, 18, 5, tzinfo=tz).timestamp())
+        if now < end:
+            rows = rows[:-1]
     out = {}
     for _, d, c in rows:
         out[d] = c
